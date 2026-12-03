@@ -142,6 +142,12 @@ Archivo `.env` en la carpeta principal (frontend):
 VITE_API_URL=http://localhost:3000/api
 ```
 
+Para correr solo el frontend usando la API publicada (sin levantar el backend):
+
+```env
+VITE_API_URL=https://conectate-tech-backend.onrender.com/api
+```
+
 Archivo `.env` dentro de `backend/`:
 
 ```env
@@ -232,5 +238,5 @@ Las rutas protegidas necesitan el encabezado `Authorization: Bearer <token>`.
 ## Despliegue
 
 - **Frontend en Vercel:** la variable `VITE_API_URL` apunta a la API de Render. El archivo `vercel.json` redirige todas las rutas a `index.html` para que funcione la navegación de React Router.
-- **Backend en Render:** usa las variables `MONGODB_URI`, `JWT_SECRET` y `FRONTEND_URL`. CORS acepta las solicitudes de la web publicada (`https://conectate-tech.vercel.app`) y la definida en `FRONTEND_URL`.
+- **Backend en Render:** usa las variables `MONGODB_URI`, `JWT_SECRET` y `FRONTEND_URL`. CORS acepta las solicitudes de la web publicada (`https://conectate-tech.vercel.app`), la definida en `FRONTEND_URL` y el entorno local (`http://localhost:5173`).
 - **Base de datos en MongoDB Atlas:** con acceso de red habilitado para el servidor de Render.
