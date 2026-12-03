@@ -1,33 +1,37 @@
-Conectate Tech 💻
+Conectate Tech 
 Trabajo Práctico – Aplicaciones Híbridas (React)
 
 Conectate Tech es una plataforma de comercio electrónico simulada de hardware y periféricos. Está desarrollada con React, Node.js, Express y MongoDB. Permite consultar un catálogo de productos, gestionar un carrito, realizar pedidos simulados y administrar el catálogo desde un panel de administración.
-👥 Integrantes
+
+Integrantes
 - Florencia Almiron
 - Candela Francisconi Torres
 - Franco Ezequiel Amadio
-🎯 Temática
+
+Temática
 Tienda online de componentes de PC: procesadores, placas de video, refrigeración, periféricos y otros productos de tecnología.
 
 La aplicación utiliza una API REST propia para gestionar productos, usuarios y pedidos, almacenados en MongoDB Atlas. El carrito y la información de sesión se conservan en el navegador mediante localStorage.
 
 El proyecto tiene fines educativos y no procesa pagos reales.
-🔐 Usuarios y roles
-Rol	Permisos
-Visitante	Consultar el catálogo, buscar y filtrar productos, visualizar detalles, registrarse e iniciar sesión.
+
+Usuarios y roles
+
+Rol	y Permisos
+Visitante:	Consultar el catálogo, buscar y filtrar productos, visualizar detalles, registrarse e iniciar sesión.
 Cliente (comun)	Gestionar su carrito, realizar pedidos, consultar su historial y cancelar sus propios pedidos pendientes.
 Administrador (admin)	Agregar, editar y eliminar productos, consultar los pedidos de los clientes, filtrarlos y administrar su cancelación o eliminación según las validaciones del sistema. No puede realizar compras.
 
-usuario comun
-email: flor@correo.com contraseña: 123123
-
-usuario admin
-email: admin@conectate.com contraseña: admin123
-
-
-
 Los usuarios se registran con el rol comun por defecto. La autenticación se realiza mediante JWT y las contraseñas se almacenan como hashes generados con bcryptjs. Las rutas protegidas verifican la sesión y los permisos correspondientes.
-✨ Funcionalidades principales
+
+Usuarios de prueba (comun)
+Email: flor@correo.com	Contraseña: 123123
+Email: pedro@correo.com  Contraseña: 123123
+Usuario administrador
+Email: admin@conectate.com Contraseña: admin123
+	
+Las cuentas se utilizan exclusivamente para las pruebas del proyecto educativo.
+Funcionalidades principales
 - Catálogo de productos con búsqueda, filtros por categoría y detalle individual.
 - Diseño adaptable a dispositivos móviles y de escritorio.
 - Registro, inicio y cierre de sesión, validación de sesiones y tratamiento de sesiones expiradas.
@@ -38,12 +42,11 @@ Los usuarios se registran con el rol comun por defecto. La autenticación se rea
 - Panel de administración de pedidos.
 - Persistencia de productos, usuarios y pedidos en MongoDB Atlas.
 - Página 404 para rutas inexistentes.
-🛠️ Tecnologías
+
+Tecnologías
 Frontend	Backend	Base de datos
 React, React Router DOM, Context API, CSS, Vite	Node.js, Express, Mongoose, JWT, bcryptjs, dotenv, CORS	MongoDB Atlas
-
-
-🗂️ Estructura del proyecto
+Estructura del proyecto
 Conectate-Tech/
 ├── public/                 Recursos estáticos
 ├── src/                    Frontend
@@ -67,7 +70,8 @@ Conectate-Tech/
 │   └── package.json
 ├── package.json
 └── README.md
-⚙️ Instalación y ejecución local
+
+Instalación y ejecución local
 1. Requisitos
 - Node.js 24 (versión 24.16.0 utilizada durante las pruebas).
 - npm y Git.
@@ -105,7 +109,8 @@ npm run dev
 Ingresar a http://localhost:5173 o a la dirección indicada por Vite.
 7. Configurar el administrador inicial
 Registrar un usuario desde la aplicación. Luego, desde Data Explorer de MongoDB Atlas, localizar su documento en la colección usuarios de la base conectate_tech y cambiar el campo rol de comun a admin. Cerrar sesión y volver a ingresar.
-🔗 API REST
+
+API REST
 Método	Ruta	Descripción
 GET	/api/health	Estado del servidor
 GET	/api/productos	Listar productos
@@ -125,11 +130,16 @@ GET	/api/pedidos	Consultar pedidos según el rol
 GET	/api/pedidos/:id	Consultar un pedido autorizado
 PUT	/api/pedidos/:id/cancelar	Cancelar un pedido autorizado
 DELETE	/api/pedidos/:id	Eliminar pedido (administrador)
-
-
 Las solicitudes protegidas utilizan el encabezado Authorization: Bearer <token>.
-🌐 Despliegue
-- Base de datos: MongoDB Atlas (configurada).
-- Backend: Render (pendiente de publicación).
-- Frontend: Vercel (pendiente de actualización para conectarse al backend publicado).
-Una vez desplegado el backend, se configurará VITE_API_URL en Vercel con la URL pública de la API, incluyendo /api. En Render se configurará FRONTEND_URL con la URL del frontend publicado y las credenciales privadas necesarias para el servidor.
+
+Despliegue
+La aplicación está publicada y utiliza MongoDB Atlas como base de datos en la nube.
+Servicio	Plataforma	URL pública
+Frontend	Vercel	Conectate Tech
+Backend	Render	API REST
+Base de datos	MongoDB Atlas	Acceso mediante el backend
+El frontend realiza solicitudes HTTP mediante fetch a la API REST publicada en Render. El backend procesa las solicitudes y accede a MongoDB Atlas mediante Mongoose.
+
+En Vercel se configuró VITE_API_URL con el valor https://conectate-tech-backend.onrender.com/api. En Render se configuró FRONTEND_URL con el valor https://conectate-tech-blue.vercel.app para permitir las solicitudes del frontend mediante CORS.
+
+La aplicación puede utilizarse desde Internet sin ejecutar los servidores locales. Las credenciales de MongoDB y la clave JWT se mantienen en las variables de entorno privadas del backend.
