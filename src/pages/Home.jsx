@@ -6,7 +6,7 @@ import CategoryFilter from '../components/CategoryFilter.jsx'
 import { useFiltros } from '../context/FiltrosContext.jsx'
 
 function Home() {
- const { productos, cargando, error } = useProducts()
+  const { productos, cargando, error, cargarProductos } = useProducts()
   const [params] = useSearchParams()
   const busqueda = params.get('q') ?? ''
   const hayBusqueda = Boolean(busqueda.trim())
@@ -126,9 +126,12 @@ function Home() {
 
 ) : error ? (
 
-  <p className="catalogo__vacio" role="alert">
-    {error}
-  </p>
+  <div className="catalogo__vacio" role="alert">
+    <p>No se pudo conectar con el servidor. Puede estar iniciándose: esperá unos segundos y reintentá.</p>
+    <button type="button" className="btn btn--amarillo" onClick={cargarProductos}>
+      Reintentar
+    </button>
+  </div>
 
 ) : visibles.length === 0 ? (
 
