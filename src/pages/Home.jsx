@@ -59,11 +59,11 @@ function Home() {
               <div className="bienvenida__texto">
                 <p className="bienvenida__eyebrow">HARDWARE · GAMING · TECNOLOGÍA</p>
                 <h1 id="bienvenida-titulo">
-                  Conectate con la tecnología que <span>te mueve.</span>
+                  Hardware y periféricos para tu setup.
                 </h1>
                 <p className="bienvenida__descripcion">
-                  Componentes, periféricos y accesorios para armar, mejorar y disfrutar tu espacio digital.
-                  Encontrá todo lo que necesitás para tu próximo setup.
+                  Placas de video, procesadores, refrigeración, periféricos y consolas.
+                  Elegí, sumá al carrito y hacé tu pedido.
                 </p>
                 <div className="bienvenida__acciones">
                   <a className="btn btn--amarillo bienvenida__boton" href="#productos">
@@ -80,8 +80,6 @@ function Home() {
                 <div className="bienvenida__producto bienvenida__producto--principal">
                   <img src="/images/gpu-rtx-5070 (1).png" alt="Placa de video GeForce RTX 5070" />
                 </div>
-              
-                <span className="bienvenida__sello">TU PRÓXIMO UPGRADE<br />EMPIEZA ACÁ</span>
               </div>
             </div>
           </section>
@@ -94,7 +92,7 @@ function Home() {
         <div className="catalogo__titulo">
           <div>
             <p className="catalogo__eyebrow">NUESTRO CATÁLOGO</p>
-            <h2 id="productos-titulo">{hayBusqueda ? 'Resultados de búsqueda' : 'Encontrá tu próximo upgrade'}</h2>
+            <h2 id="productos-titulo">{hayBusqueda ? 'Resultados de búsqueda' : 'Productos'}</h2>
           </div>
           <p className="catalogo__resumen" aria-live="polite">
             {visibles.length} {visibles.length === 1 ? 'producto' : 'productos'}
@@ -158,4 +156,3 @@ function Home() {
 }
 
 export default Home
-
