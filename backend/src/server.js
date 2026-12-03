@@ -10,9 +10,15 @@ import pedidoRoutes from "./routes/pedido.routes.js";
 
 const app = express();
 
-// Middlewares
+// Orígenes que pueden hacerle pedidos a la API:
+// la web publicada y el entorno de desarrollo local
+const origenesPermitidos = [
+    process.env.FRONTEND_URL,
+    "http://localhost:5173"
+].filter(Boolean);
+
 app.use(cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:5173"
+    origin: origenesPermitidos
 }));
 app.use(express.json());
 
