@@ -72,9 +72,14 @@ button { font: inherit; cursor: pointer; }
   grid-template-columns: minmax(max-content, 1fr) minmax(0, 520px) minmax(max-content, 1fr);
   align-items: center;
   gap: 1rem;
-  min-height: 64px;
+  min-height: 76px;
 }
 .navbar__derecha { display: flex; align-items: center; gap: 0.6rem; justify-self: end; }
+.navbar__saludo { color: #fff; font-weight: 600; white-space: nowrap; }
+@media (max-width: 600px) {
+  .navbar__saludo { display: none; }
+}
+
 .navbar__brand {
   font-family: var(--fuente-titulo);
   font-size: 1.9rem;
