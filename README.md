@@ -26,6 +26,26 @@ El frontend en React consume una API REST hecha con Node.js y Express, que guard
 
 ---
 
+## Capturas de pantalla
+
+| Inicio | Catálogo |
+|---|---|
+| ![Inicio](docs/capturas/inicio.png) | ![Catálogo](docs/capturas/catalogo.png) |
+
+| Detalle de producto | Carrito |
+|---|---|
+| ![Detalle](docs/capturas/detalle.png) | ![Carrito](docs/capturas/carrito.png) |
+
+| Mis pedidos | Panel de administración |
+|---|---|
+| ![Pedidos](docs/capturas/pedidos.png) | ![Administración](docs/capturas/admin.png) |
+
+| Inicio de sesión |
+|---|
+| ![Login](docs/capturas/login.png) |
+
+---
+
 ## Usuarios para probar
 
 | Rol | Email | Contraseña |
