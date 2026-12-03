@@ -94,6 +94,14 @@ async function handleSubmit(ev) {
     <Link to="/registro">Registrate</Link>
   </p>
 </div>
+
+        <div className="formulario__ayuda">
+          <p><strong>Usuarios de prueba</strong></p>
+          <p>Administrador: admin@conectate.com / admin123</p>
+          <p>Franco: francoeamadio@gmail.com / ISEC2026</p>
+          <p>Flor: flor@correo.com / 123123</p>
+        </div>
+
       </form>
     </div>
   )
