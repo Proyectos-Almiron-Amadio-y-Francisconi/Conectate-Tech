@@ -1,14 +1,22 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import {
+  Navigate,
+  useNavigate,
+  useLocation,
+  Link
+} from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
-import usuarios from '../data/usuarios.json'
+
 
 function Login() {
   const { usuario, login } = useAuth()
-  const navigate = useNavigate()
+  
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errores, setErrores] = useState({})
+  const [cargando, setCargando] = useState(false)
+  const navigate = useNavigate()
+  const location = useLocation()
 
   // Si ya hay sesión iniciada, no tiene sentido mostrar el login
   if (usuario) return <Navigate to="/" replace />
@@ -22,22 +30,42 @@ function Login() {
     return e
   }
 
-  function handleSubmit(ev) {
-    ev.preventDefault()
-    const e = validar()
-    setErrores(e)
-    if (Object.keys(e).length > 0) return
+   
+async function handleSubmit(ev) {
 
-    const errorLogin = login(email, password)
-    if (errorLogin) setErrores({ general: errorLogin })
-    else navigate('/')
-  }
+    ev.preventDefault();
+
+    const e = validar();
+    setErrores(e);
+
+    if (Object.keys(e).length > 0) return;
+
+    setCargando(true);
+
+    try {
+        const errorLogin = await login(email, password);
+
+        if (errorLogin) {
+            setErrores({ general: errorLogin });
+        } else {
+            navigate('/');
+        }
+
+    } finally {
+        setCargando(false);
+    }
+}
+
 
   return (
     <div className="container formulario-pagina">
       <form className="formulario formulario--angosto" onSubmit={handleSubmit} noValidate>
         <h1>Iniciar sesión</h1>
-
+        {location.state?.mensaje && (
+  <p className="formulario__exito" role="status">
+    {location.state.mensaje}
+  </p>
+)}
         {errores.general && <p className="formulario__error-general" role="alert">{errores.general}</p>}
 
         <label className="formulario__campo">
@@ -52,14 +80,20 @@ function Login() {
           {errores.password && <span className="formulario__error">{errores.password}</span>}
         </label>
 
-        <button type="submit" className="btn btn--amarillo">Entrar</button>
+        <button
+  type="submit"
+  className="btn btn--amarillo"
+  disabled={cargando}
+>
+  {cargando ? 'Ingresando...' : 'Entrar'}
+</button>
 
         <div className="formulario__ayuda">
-          <p><strong>Usuarios de prueba</strong></p>
-          {usuarios.map((u) => (
-            <p key={u.id}>{u.nombre}: {u.email} / {u.password}</p>
-          ))}
-        </div>
+  <p>
+    ¿Todavía no tenés una cuenta?{' '}
+    <Link to="/registro">Registrate</Link>
+  </p>
+</div>
       </form>
     </div>
   )

@@ -1,71 +1,252 @@
-import { createContext, useContext, useEffect, useState } from 'react'
-import { useProducts } from './ProductsContext.jsx'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback
+} from 'react'
 
-const CLAVE_STORAGE = 'conectate_pedidos'
+import { useProducts } from './ProductsContext.jsx'
+import { useAuth } from './AuthContext.jsx'
+import { solicitarAPI } from '../api/api.js'
+
 const PedidosContext = createContext(null)
 
-function cargarPedidos() {
-  try {
-    return JSON.parse(localStorage.getItem(CLAVE_STORAGE)) || []
-  } catch {
-    return []
+// Adaptar los datos de MongoDB al frontend
+function adaptarPedido(pedido) {
+  return {
+    ...pedido,
+    id: pedido._id,
+    usuarioId: pedido.usuario,
+    items: pedido.items.map((item) => ({
+      ...item,
+      id: item.producto
+    }))
   }
 }
 
 export function PedidosProvider({ children }) {
-  // Del más nuevo al más viejo
-  const [pedidos, setPedidos] = useState(cargarPedidos)
-  const { reponerStock } = useProducts()
 
-  useEffect(() => {
-    localStorage.setItem(CLAVE_STORAGE, JSON.stringify(pedidos))
-  }, [pedidos])
+  const [estado, setEstado] = useState({
+    token: null,
+    pedidos: [],
+    cargando: false,
+    error: null
+  })
 
-  // Guarda un pedido con una "foto" de lo comprado (nombre, precio y cantidad al momento de comprar)
-  function crearPedido(usuario, items) {
-    const pedido = {
-      id: pedidos.reduce((max, p) => Math.max(max, p.id), 0) + 1,
-      usuarioId: usuario.id,
-      usuarioNombre: usuario.nombre,
-      fecha: new Date().toISOString(),
-      items: items.map((i) => ({
-        id: i.id,
-        nombre: i.nombre,
-        imagen: i.imagen,
-        precio: i.precio,
-        cantidad: i.cantidad,
-      })),
-      total: items.reduce((acc, i) => acc + i.precio * i.cantidad, 0),
-    }
-    setPedidos([pedido, ...pedidos])
-    return pedido
-  }
+  const { token } = useAuth()
+  const { cargarProductos } = useProducts()
 
-  // Cancelar: el pedido se queda en el historial pero "apagado", y el stock vuelve.
-  // por: 'comprador' (lo canceló el cliente) o 'vendedor' (lo canceló el administrador)
-  function cancelarPedido(id, por) {
-    const pedido = pedidos.find((p) => p.id === id)
-    if (!pedido || pedido.estado === 'cancelado') return
-    reponerStock(pedido.items)
-    setPedidos(
-      pedidos.map((p) =>
-        p.id === id ? { ...p, estado: 'cancelado', canceladoPor: por, fechaCancelacion: new Date().toISOString() } : p,
-      ),
+  const pedidos =
+    token && estado.token === token
+      ? estado.pedidos
+      : []
+
+  const cargando = Boolean(
+    token && (
+      estado.token !== token || estado.cargando
     )
+  )
+
+  const error =
+    token && estado.token === token
+      ? estado.error
+      : null
+
+  // CONSULTAR PEDIDOS EN LA API
+  const consultarPedidos = useCallback(async (signal) => {
+
+    if (!token) return
+
+    try {
+
+      const resultado = await solicitarAPI(
+        '/pedidos',
+        'GET',
+        null,
+        token
+      )
+
+      if (!signal?.aborted) {
+
+        setEstado({
+          token,
+          pedidos: resultado.map(adaptarPedido),
+          cargando: false,
+          error: null
+        })
+
+      }
+
+    } catch (error) {
+
+      if (!signal?.aborted) {
+
+        setEstado((actual) => ({
+          token,
+          pedidos: actual.token === token
+            ? actual.pedidos
+            : [],
+          cargando: false,
+          error: error.message
+        }))
+
+      }
+    }
+
+  }, [token])
+
+  // OBTENER O RECARGAR PEDIDOS
+  const cargarPedidos = useCallback(async (signal) => {
+
+    if (!token) return
+
+    setEstado((actual) => ({
+      token,
+      pedidos: actual.token === token
+        ? actual.pedidos
+        : [],
+      cargando: true,
+      error: null
+    }))
+
+    await consultarPedidos(signal)
+
+  }, [token, consultarPedidos])
+
+  // Cargar los pedidos al iniciar sesión
+  useEffect(() => {
+
+    if (!token) return
+
+    const controlador = new AbortController()
+
+    consultarPedidos(controlador.signal)
+
+    return () => controlador.abort()
+
+  }, [token, consultarPedidos])
+
+  // CREAR PEDIDO
+  async function crearPedido(usuario, items) {
+
+    const datos = {
+      items: items.map((item) => ({
+        producto: item.id,
+        cantidad: item.cantidad
+      }))
+    }
+
+    const resultado = await solicitarAPI(
+      '/pedidos',
+      'POST',
+      datos,
+      token
+    )
+
+    const nuevoPedido = adaptarPedido(resultado.pedido)
+
+    setEstado((actual) => {
+
+      if (actual.token !== token) return actual
+
+      return {
+        ...actual,
+        pedidos: [
+          nuevoPedido,
+          ...actual.pedidos
+        ]
+      }
+    })
+
+    // Actualizar el catálogo con el nuevo stock
+    await cargarProductos()
+
+    return nuevoPedido
   }
 
-  // Eliminar: borra el pedido del historial (los números de los demás se corren solos)
-  function eliminarPedido(id) {
-    setPedidos(pedidos.filter((p) => p.id !== id))
+  // CANCELAR PEDIDO
+  async function cancelarPedido(id) {
+
+    const resultado = await solicitarAPI(
+      `/pedidos/${id}/cancelar`,
+      'PUT',
+      null,
+      token
+    )
+
+    const pedidoActualizado = adaptarPedido(
+      resultado.pedido
+    )
+
+    setEstado((actual) => {
+
+      if (actual.token !== token) return actual
+
+      return {
+        ...actual,
+        pedidos: actual.pedidos.map((p) =>
+          p.id === id ? pedidoActualizado : p
+        )
+      }
+    })
+
+    // Actualizar el catálogo con el stock recuperado
+    await cargarProductos()
+
+    return pedidoActualizado
   }
 
-  const value = { pedidos, crearPedido, cancelarPedido, eliminarPedido }
-  return <PedidosContext.Provider value={value}>{children}</PedidosContext.Provider>
+  // ELIMINAR PEDIDO
+  async function eliminarPedido(id) {
+
+    await solicitarAPI(
+      `/pedidos/${id}`,
+      'DELETE',
+      null,
+      token
+    )
+
+    setEstado((actual) => {
+
+      if (actual.token !== token) return actual
+
+      return {
+        ...actual,
+        pedidos: actual.pedidos.filter(
+          (p) => p.id !== id
+        )
+      }
+    })
+  }
+
+  const value = {
+    pedidos,
+    cargando,
+    error,
+    cargarPedidos,
+    crearPedido,
+    cancelarPedido,
+    eliminarPedido
+  }
+
+  return (
+    <PedidosContext.Provider value={value}>
+      {children}
+    </PedidosContext.Provider>
+  )
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function usePedidos() {
+
   const ctx = useContext(PedidosContext)
-  if (!ctx) throw new Error('usePedidos debe usarse dentro de <PedidosProvider>')
+
+  if (!ctx) {
+    throw new Error(
+      'usePedidos debe usarse dentro de <PedidosProvider>'
+    )
+  }
+
   return ctx
 }

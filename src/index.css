@@ -875,3 +875,12 @@ button { font: inherit; cursor: pointer; }
   .catalogo { padding-top: 2.5rem; }
   .catalogo__titulo { align-items: start; }
 }
+
+.formulario__exito {
+  background-color: rgba(34, 197, 94, 0.12);
+  border: 1px solid #22c55e;
+  color: #22c55e;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}

@@ -7,7 +7,8 @@ import { useAuth } from './AuthContext.jsx'
 const PREFIJO_STORAGE = 'conectate_cart_'
 const CartContext = createContext(null)
 
-// El carrito guarda solo { id, cantidad }. Los datos del producto salen del JSON.
+// El carrito guarda solo { id, cantidad }.
+// Los datos del producto provienen de la API.
 function reducer(estado, accion) {
   switch (accion.tipo) {
     case 'AGREGAR': {
@@ -29,17 +30,36 @@ function reducer(estado, accion) {
       return []
     case 'CARGAR':
       return accion.items
-    case 'AJUSTAR_STOCK': {
-      // Recorta lo que ya estaba guardado si supera el stock actual
-      const ajustado = estado
-        .map((i) => {
-          const p = accion.productos.find((prod) => prod.id === i.id)
-          return p ? { ...i, cantidad: Math.min(i.cantidad, p.stock) } : i
-        })
-        .filter((i) => i.cantidad > 0)
-      const igual = ajustado.length === estado.length && ajustado.every((i, k) => i.cantidad === estado[k].cantidad)
-      return igual ? estado : ajustado
-    }
+   
+case 'AJUSTAR_STOCK': {
+
+  const ajustado = estado
+    .map((i) => {
+
+      const p = accion.productos.find(
+        (prod) => prod.id === i.id
+      )
+
+      if (!p) return null
+
+      return {
+        ...i,
+        cantidad: Math.min(i.cantidad, p.stock)
+      }
+
+    })
+    .filter((i) => i !== null && i.cantidad > 0)
+
+  const igual =
+    ajustado.length === estado.length &&
+    ajustado.every((i, k) =>
+      i.id === estado[k].id &&
+      i.cantidad === estado[k].cantidad
+    )
+
+  return igual ? estado : ajustado
+}
+
     default:
       return estado
   }
@@ -66,7 +86,7 @@ export function CartProvider({ children }) {
   const [items, dispatch] = useReducer(reducer, duenioId, cargarCarrito)
   const [duenioActual, setDuenioActual] = useState(duenioId)
   const [abierto, setAbierto] = useState(false)
-  const { productos } = useProducts()
+  const { productos, cargando, error } = useProducts()
 
   // Si cambió el usuario (login, logout o cambio de cuenta), se carga SU carrito
   if (duenioActual !== duenioId) {
@@ -84,10 +104,21 @@ export function CartProvider({ children }) {
     localStorage.setItem(PREFIJO_STORAGE + duenioId, JSON.stringify(items))
   }, [items, duenioId])
 
-  // Si el carrito guardado (o el stock) quedó desfasado, lo corregimos
-  useEffect(() => {
-    dispatch({ tipo: 'AJUSTAR_STOCK', productos })
-  }, [productos])
+
+ 
+useEffect(() => {
+
+  if (!cargando && !error) {
+
+    dispatch({
+      tipo: 'AJUSTAR_STOCK',
+      productos
+    })
+
+  }
+
+}, [productos, cargando, error, duenioId])
+
 
   const value = useMemo(() => {
     // Une cada item del carrito con los datos completos del producto

@@ -9,6 +9,7 @@ import { AuthProvider } from './context/AuthContext.jsx'
 import { PedidosProvider } from './context/PedidosContext.jsx'
 import { FiltrosProvider } from './context/FiltrosContext.jsx'
 
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>

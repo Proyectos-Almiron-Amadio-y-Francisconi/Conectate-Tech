@@ -6,7 +6,7 @@ import CategoryFilter from '../components/CategoryFilter.jsx'
 import { useFiltros } from '../context/FiltrosContext.jsx'
 
 function Home() {
-  const { productos } = useProducts()
+ const { productos, cargando, error } = useProducts()
   const [params] = useSearchParams()
   const busqueda = params.get('q') ?? ''
   const hayBusqueda = Boolean(busqueda.trim())
@@ -117,15 +117,36 @@ function Home() {
           )}
 
           <div>
-            {visibles.length === 0 ? (
-              <p className="catalogo__vacio">No hay productos que coincidan. Probá con otra categoría o búsqueda.</p>
-            ) : (
-              <div className="catalogo__grilla">
-                {visibles.map((p) => (
-                  <ProductCard key={p.id} producto={p} />
-                ))}
-              </div>
-            )}
+          
+{cargando ? (
+
+  <p className="catalogo__vacio">
+    Cargando productos...
+  </p>
+
+) : error ? (
+
+  <p className="catalogo__vacio" role="alert">
+    {error}
+  </p>
+
+) : visibles.length === 0 ? (
+
+  <p className="catalogo__vacio">
+    No hay productos que coincidan.
+    Probá con otra categoría o búsqueda.
+  </p>
+
+) : (
+
+  <div className="catalogo__grilla">
+    {visibles.map((p) => (
+      <ProductCard key={p.id} producto={p} />
+    ))}
+  </div>
+
+)}
+
           </div>
         </div>
       </section>

@@ -9,12 +9,20 @@ import NotFound from './NotFound.jsx'
 function ProductDetail() {
   const { id } = useParams()
   const { agregar, quitarUno, getCantidad, abrirCarrito } = useCart()
-  const { productos } = useProducts()
+  const { productos, cargando, error } = useProducts()
   const { usuario, esAdmin } = useAuth()
-  const producto = productos.find((p) => p.id === Number(id))
+  const producto = productos.find((p) => p.id === id)
 
-  // Si el id de la URL no existe, mostramos la página 404
-  if (!producto) return <NotFound />
+ 
+  if (cargando) {
+  return <p className="container">Cargando producto...</p>
+}
+
+if (error) {
+  return <p className="container" role="alert">{error}</p>
+}
+
+if (!producto) return <NotFound />
 
   const enCarrito = getCantidad(producto.id)
   const alMaximo = enCarrito >= producto.stock

@@ -15,7 +15,16 @@ function avisoCancelacion(pedido, vistaAdmin) {
 // el administrador ve el número general).
 // mostrarCliente: vista del administrador (aparece quién compró).
 // onCancelar / onEliminar: acciones disponibles según el estado del pedido.
-function PedidoCard({ pedido, numero = pedido.id, mostrarCliente = false, onCancelar, onEliminar }) {
+
+function PedidoCard({
+  pedido,
+  numero = pedido.id,
+  mostrarCliente = false,
+  onCancelar,
+  onEliminar,
+  procesando = false
+}) {
+
   const unidades = pedido.items.reduce((acc, i) => acc + i.cantidad, 0)
   const cancelado = pedido.estado === 'cancelado'
 
@@ -58,11 +67,25 @@ function PedidoCard({ pedido, numero = pedido.id, mostrarCliente = false, onCanc
           {pedido.items.length} {pedido.items.length === 1 ? 'producto' : 'productos'} · {unidades} {unidades === 1 ? 'unidad' : 'unidades'}
         </span>
         {!cancelado && onCancelar && (
-          <button type="button" className="pedido__accion" onClick={onCancelar}>Cancelar pedido</button>
-        )}
-        {cancelado && onEliminar && (
-          <button type="button" className="pedido__accion" onClick={onEliminar}>Eliminar del historial</button>
-        )}
+  <button
+    type="button"
+    className="pedido__accion"
+    onClick={onCancelar}
+    disabled={procesando}
+  >
+    Cancelar pedido
+  </button>
+)}
+      {cancelado && onEliminar && (
+  <button
+    type="button"
+    className="pedido__accion"
+    onClick={onEliminar}
+    disabled={procesando}
+  >
+    Eliminar del historial
+  </button>
+)}
       </footer>
     </article>
   )

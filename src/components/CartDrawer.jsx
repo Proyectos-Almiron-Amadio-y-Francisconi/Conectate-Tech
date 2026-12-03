@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
-import { useProducts } from '../context/ProductsContext.jsx'
+
 import { usePedidos } from '../context/PedidosContext.jsx'
 import { formatPrecio } from '../utils/format.js'
 import ProductImage from './ProductImage.jsx'
@@ -12,17 +12,19 @@ import ProductImage from './ProductImage.jsx'
 function PanelCarrito() {
   const { detalle, total, agregar, quitarUno, eliminar, vaciar, cerrarCarrito } = useCart()
   const { usuario, esAdmin } = useAuth()
-  const { descontarStock } = useProducts()
+ 
   const { crearPedido, pedidos } = usePedidos()
   const navigate = useNavigate()
   const [compraHecha, setCompraHecha] = useState(null)
+  const [procesando, setProcesando] = useState(false)
+const [errorCompra, setErrorCompra] = useState(null)
   const botonCerrar = useRef(null)
 
   useEffect(() => {
     botonCerrar.current?.focus()
 
     function onKeyDown(e) {
-      if (e.key === 'Escape') cerrarCarrito()
+      if (e.key === 'Escape' && !procesando) cerrarCarrito()
     }
     document.addEventListener('keydown', onKeyDown)
 
@@ -34,32 +36,63 @@ function PanelCarrito() {
       document.removeEventListener('keydown', onKeyDown)
       document.body.style.overflow = overflowPrevio
     }
-  }, [cerrarCarrito])
+ }, [cerrarCarrito, procesando])
 
-  function finalizarCompra() {
-    // Para comprar hay que haber iniciado sesión
-    if (!usuario) {
-      cerrarCarrito()
-      navigate('/login')
-      return
-    }
-    if (esAdmin) return // el administrador no compra
-    // Cada usuario cuenta sus pedidos desde 1
-    const numero = pedidos.filter((p) => p.usuarioId === usuario.id).length + 1
-    const pedido = crearPedido(usuario, detalle) // guarda el pedido con lo que se compró
-    descontarStock(detalle) // y resta lo vendido del stock
-    vaciar()
-    setCompraHecha({ ...pedido, numero })
+ 
+async function finalizarCompra() {
+
+  // Para comprar hay que haber iniciado sesión
+  if (!usuario) {
+    cerrarCarrito()
+    navigate('/login')
+    return
   }
+
+  // El administrador no puede comprar
+  if (esAdmin || procesando || detalle.length === 0) return
+
+  setProcesando(true)
+  setErrorCompra(null)
+
+  try {
+
+    const numero = pedidos.filter(
+      (p) => p.usuarioId === usuario.id
+    ).length + 1
+
+    // Crear el pedido mediante la API
+    const pedido = await crearPedido(usuario, detalle)
+
+    // Vaciar el carrito después de confirmar el pedido
+    vaciar()
+
+    // Mostrar la confirmación de compra
+    setCompraHecha({
+      ...pedido,
+      numero
+    })
+
+  } catch (error) {
+
+    setErrorCompra(error.message)
+
+  } finally {
+
+    setProcesando(false)
+
+  }
+}
+
 
   return (
     <div className="drawer">
-      <div className="drawer__fondo" onClick={cerrarCarrito} />
+      <div className="drawer__fondo"
+  onClick={procesando ? undefined : cerrarCarrito} />
 
       <aside className="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawer-titulo">
         <header className="drawer__cabecera">
           <h2 id="drawer-titulo" className="drawer__titulo">Tu carrito</h2>
-          <button ref={botonCerrar} className="drawer__cerrar" onClick={cerrarCarrito} aria-label="Cerrar carrito">
+          <button ref={botonCerrar} className="drawer__cerrar" onClick={cerrarCarrito} aria-label="Cerrar carrito" disabled={procesando}>
             ×
           </button>
         </header>
@@ -92,11 +125,11 @@ function PanelCarrito() {
 
                     <div className="drawer__fila">
                       <div className="drawer__cantidad">
-                        <button className="btn btn--rojo" onClick={() => quitarUno(item.id)} aria-label="Quitar una unidad">−</button>
+                        <button className="btn btn--rojo" onClick={() => quitarUno(item.id)} aria-label="Quitar una unidad" disabled={procesando}>−</button>
                         <span>{item.cantidad}</span>
                         <button
                           className="btn btn--amarillo"
-                          disabled={item.cantidad >= item.stock}
+                          disabled={procesando || item.cantidad >= item.stock}
                           title={item.cantidad >= item.stock ? 'Alcanzaste el stock disponible' : undefined}
                           onClick={() => agregar(item.id)}
                           aria-label="Agregar una unidad"
@@ -106,18 +139,46 @@ function PanelCarrito() {
                     </div>
                   </div>
 
-                  <button className="drawer__eliminar" onClick={() => eliminar(item.id)}>Quitar</button>
+                  <button className="drawer__eliminar" onClick={() => eliminar(item.id)} disabled={procesando} >Quitar</button>
                 </li>
               ))}
             </ul>
 
-            <footer className="drawer__pie">
-              <p className="drawer__total">Total: <strong>{formatPrecio(total)}</strong></p>
-              <div className="drawer__botones">
-                <button className="btn btn--contorno" onClick={vaciar}>Vaciar</button>
-                <button className="btn btn--amarillo" onClick={finalizarCompra}>Finalizar compra</button>
-              </div>
-            </footer>
+            
+<footer className="drawer__pie">
+
+  <p className="drawer__total">
+    Total: <strong>{formatPrecio(total)}</strong>
+  </p>
+
+  {errorCompra && (
+    <p className="formulario__error-general" role="alert">
+      {errorCompra}
+    </p>
+  )}
+
+  <div className="drawer__botones">
+
+    <button
+      className="btn btn--contorno"
+      onClick={vaciar}
+      disabled={procesando}
+    >
+      Vaciar
+    </button>
+
+    <button
+      className="btn btn--amarillo"
+      onClick={finalizarCompra}
+      disabled={procesando}
+    >
+      {procesando ? 'Procesando compra...' : 'Finalizar compra'}
+    </button>
+
+  </div>
+
+</footer>
+
           </>
         )}
       </aside>
