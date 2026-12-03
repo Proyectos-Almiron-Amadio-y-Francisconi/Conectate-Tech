@@ -11,10 +11,10 @@ import pedidoRoutes from "./routes/pedido.routes.js";
 const app = express();
 
 // Orígenes que pueden hacerle pedidos a la API:
-// la web publicada y el entorno de desarrollo local
+// el definido en FRONTEND_URL y la web publicada en Vercel
 const origenesPermitidos = [
     process.env.FRONTEND_URL,
-    "http://localhost:5173"
+    "https://conectate-tech.vercel.app"
 ].filter(Boolean);
 
 app.use(cors({
