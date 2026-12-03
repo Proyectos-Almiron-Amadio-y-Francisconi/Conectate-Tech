@@ -2,13 +2,27 @@ import { useFiltros } from '../context/FiltrosContext.jsx'
 
 // Botón de filtros del header: solo el ícono (embudo). Abre y cierra el panel de categorías.
 function FiltrosBoton() {
-  const { panelAbierto, alternarPanel, seleccionadas } = useFiltros()
+    const { panelAbierto, alternarPanel, setPanelAbierto, seleccionadas } = useFiltros()
+
+    // Si el catálogo está lejos, primero lleva hasta ahí y abre el panel;
+    // si ya se está viendo el catálogo, abre o cierra el panel
+    function handleClick() {
+      const catalogo = document.getElementById('productos')
+      const catalogoLejos = catalogo && catalogo.getBoundingClientRect().top > window.innerHeight / 2
+
+      if (catalogoLejos) {
+        catalogo.scrollIntoView({ behavior: 'smooth' })
+        setPanelAbierto(true)
+      } else {
+        alternarPanel()
+      }
+    }
 
   return (
     <button
       type="button"
       className={'navbar__filtros' + (panelAbierto ? ' navbar__filtros--activo' : '')}
-      onClick={alternarPanel}
+      onClick={handleClick}
       aria-label={seleccionadas.length > 0 ? `Filtros, ${seleccionadas.length} categorías marcadas` : 'Filtros'}
       aria-expanded={panelAbierto}
       aria-controls="panel-filtros"
