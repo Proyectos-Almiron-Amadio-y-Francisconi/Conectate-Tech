@@ -51,6 +51,12 @@ function Navbar() {
         </div>
 
         <div className="navbar__derecha">
+          {usuario && (
+            <span className="navbar__saludo">
+              {esAdmin ? 'Administrador' : `Hola, ${usuario.nombre}`}
+            </span>
+          )}
+
           {/* El administrador no compra: no tiene carrito */}
           {!esAdmin && (
             <button type="button" className="navbar__cart" onClick={abrirCarrito} aria-label={`Abrir carrito, ${cantidadTotal} productos, total ${formatPrecio(total)}`}>
